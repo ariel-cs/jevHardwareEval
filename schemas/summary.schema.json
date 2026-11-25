@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/jevbench/summary.schema.json",
+  "title": "Run summary for comparison",
+  "type": "object",
+  "required": ["schema_version", "machine_id", "run_id", "generated_utc", "metrics", "viability"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "machine_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "pattern": "^[0-9]{8}-[0-9]{6}$"},
+    "generated_utc": {"type": "string", "format": "date-time"},
+    "metrics": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "null"]}},
+    "viability": {"type": "object", "additionalProperties": {"type": ["string", "boolean", "null"]}}
+  }
+}
