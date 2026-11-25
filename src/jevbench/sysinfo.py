@@ -106,3 +106,64 @@ def distro_name() -> str | None:
     except OSError:
         return None
     return None
+
+
+def is_apple_silicon() -> bool:
+    return platform.system() == "Darwin" and platform.machine().lower() in {"arm64", "aarch64"}
+
+
+def has_avx2(flags: list[str] | None = None) -> bool:
+    if is_apple_silicon():
+        return False
+    if flags is None:
+        flags = cpu_flags()
+    return "avx2" in {flag.lower() for flag in flags}
+
+
+def power_state() -> dict[str, str | None]:
+    state = None
+    battery = psutil.sensors_battery()
+    if battery is not None:
+        state = "ac" if battery.power_plugged else "battery"
+    plan = None
+    try:
+        with open("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", encoding="utf-8") as fh:
+            plan = fh.read().strip()
+    except OSError:
+        pass
+    return {"state": state, "plan": plan}
+
+
+def collect_machine(machine_id: str, notes: str = "") -> dict:
+    """Collect a dict valid against schemas/machine.schema.json."""
+    basic = collect_basic()
+    flags = cpu_flags()
+    return {
+        "schema_version": "1.0",
+        "machine_id": machine_id,
+        "timestamp_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "os": {
+            "name": basic["os"]["name"],
+            "version": basic["os"]["version"],
+            "distro": distro_name(),
+        },
+        "arch": basic["arch"],
+        "cpu": {
+            "model": cpu_model(),
+            "physical_cores": basic["physical_cores"],
+            "logical_cores": basic["logical_cores"],
+            "flags": flags,
+            "avx2": has_avx2(flags),
+            "apple_silicon": is_apple_silicon(),
+            "max_mhz": max_mhz(),
+        },
+        "ram": {"total_gb": basic["ram_total_gb"], "speed_mts": None},
+        "power": power_state(),
+        "software": {
+            "python": basic["python"],
+            "jevbench": basic["jevbench"],
+            "jev_binary_version": None,
+            "jev_model_sha256": None,
+        },
+        "notes": notes,
+    }
