@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/jevbench/result.schema.json",
+  "title": "Experiment result envelope",
+  "type": "object",
+  "required": ["schema_version", "experiment", "machine_id", "run_id", "started_utc", "finished_utc", "seed", "config", "jev", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "experiment": {"enum": ["e1_compat", "e2_latency", "e3_memory", "e4_accuracy"]},
+    "machine_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "pattern": "^[0-9]{8}-[0-9]{6}$"},
+    "started_utc": {"type": "string", "format": "date-time"},
+    "finished_utc": {"type": "string", "format": "date-time"},
+    "seed": {"type": "integer"},
+    "config": {"type": "object"},
+    "jev": {
+      "type": "object",
+      "required": ["variant"],
+      "additionalProperties": false,
+      "properties": {
+        "binary_version": {"type": ["string", "null"]},
+        "model_sha256": {"type": ["string", "null"]},
+        "variant": {"type": "string"}
+      }
+    },
+    "data": {"type": "object"}
+  }
+}
