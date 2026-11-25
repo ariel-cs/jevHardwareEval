@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/jevbench/machine.schema.json",
+  "title": "Machine metadata",
+  "type": "object",
+  "required": ["schema_version", "machine_id", "timestamp_utc", "os", "arch", "cpu", "ram", "software"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "machine_id": {"type": "string", "minLength": 1},
+    "timestamp_utc": {"type": "string", "format": "date-time"},
+    "os": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string"},
+        "distro": {"type": ["string", "null"]}
+      }
+    },
+    "arch": {"type": "string"},
+    "cpu": {
+      "type": "object",
+      "required": ["model", "physical_cores", "logical_cores", "avx2", "apple_silicon"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string"},
+        "physical_cores": {"type": "integer", "minimum": 1},
+        "logical_cores": {"type": "integer", "minimum": 1},
+        "flags": {"type": "array", "items": {"type": "string"}},
+        "avx2": {"type": "boolean"},
+        "apple_silicon": {"type": "boolean"},
+        "max_mhz": {"type": ["number", "null"]}
+      }
+    },
+    "ram": {
+      "type": "object",
+      "required": ["total_gb"],
+      "additionalProperties": false,
+      "properties": {
+        "total_gb": {"type": "number", "exclusiveMinimum": 0},
+        "speed_mts": {"type": ["number", "null"]}
+      }
+    },
+    "power": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {"type": ["string", "null"]},
+        "plan": {"type": ["string", "null"]}
+      }
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {"type": "string"},
+        "jevbench": {"type": "string"},
+        "jev_binary_version": {"type": ["string", "null"]},
+        "jev_model_sha256": {"type": ["string", "null"]}
+      }
+    },
+    "notes": {"type": "string"}
+  }
+}
