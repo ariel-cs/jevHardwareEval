@@ -34,3 +34,21 @@ def write_result_json(path: str | Path, obj: Any, *, indent: int = 2) -> Path:
     if path.exists():
         raise FileExistsError(f"refusing to overwrite existing result: {path}")
     return dump_json_atomic(path, obj, indent=indent)
+
+
+def load_json(path: str | Path) -> Any:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def validate_json(obj: Any, schema_path: str | Path) -> Any:
+    """Validate ``obj`` against a JSON Schema and return it unchanged."""
+    import jsonschema
+
+    schema = load_json(schema_path)
+    jsonschema.validate(instance=obj, schema=schema)
+    return obj
+
+
+def load_and_validate(path: str | Path, schema_path: str | Path) -> Any:
+    return validate_json(load_json(path), schema_path)
