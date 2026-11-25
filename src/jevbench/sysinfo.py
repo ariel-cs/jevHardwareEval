@@ -62,3 +62,47 @@ def cpu_flags() -> list[str]:
         raw = read_cpuinfo_linux().get("flags", "")
         return raw.split()
     return []
+
+
+def _run(command: list[str], timeout: float = 5.0) -> str:
+    try:
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=timeout,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return completed.stdout.strip()
+
+
+def max_mhz() -> float | None:
+    system = platform.system()
+    raw = ""
+    if system == "Linux":
+        raw = read_cpuinfo_linux().get("cpu MHz", "")
+    elif system == "Darwin":
+        raw = _run(["sysctl", "-n", "hw.cpufrequency_max"])
+        if raw.isdigit():
+            return round(int(raw) / 1_000_000, 1)
+    elif system == "Windows":
+        raw = _run(
+            ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).MaxClockSpeed"]
+        )
+    try:
+        return float(raw) if raw else None
+    except ValueError:
+        return None
+
+
+def distro_name() -> str | None:
+    try:
+        with open("/etc/os-release", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("PRETTY_NAME="):
+                    return line.split("=", 1)[1].strip().strip('"')
+    except OSError:
+        return None
+    return None
