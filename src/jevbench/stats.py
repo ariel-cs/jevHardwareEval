@@ -68,3 +68,24 @@ def wilson_interval(k: int, n: int, z: float = 1.96) -> list[float]:
     centre = (p + z**2 / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
     return [max(0.0, centre - half), min(1.0, centre + half)]
+
+
+def mcnemar(b: int, c: int) -> dict[str, float | int]:
+    """McNemar test with continuity correction (chi-square, df=1)."""
+    if b < 0 or c < 0:
+        raise ValueError("discordant counts must be non-negative")
+    discordant = b + c
+    if discordant == 0:
+        return {"b": b, "c": c, "statistic": 0.0, "p_value": 1.0}
+    statistic = (abs(b - c) - 1) ** 2 / discordant
+    p_value = math.erfc(math.sqrt(statistic / 2))
+    return {"b": b, "c": c, "statistic": statistic, "p_value": p_value}
+
+
+def mean_abs_diff(a: Sequence[float], b: Sequence[float]) -> float:
+    """Mean absolute difference between paired probabilities."""
+    if len(a) != len(b):
+        raise ValueError("sequences must have the same length")
+    if not a:
+        raise ValueError("empty sequences")
+    return sum(abs(float(x) - float(y)) for x, y in zip(a, b, strict=True)) / len(a)
