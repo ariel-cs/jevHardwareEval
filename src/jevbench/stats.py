@@ -1,0 +1,36 @@
+"""Pure statistical helpers used by the experiments and the analysis."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+
+
+def percentile(values: Sequence[float], q: float) -> float:
+    """Percentile using the nearest-rank method (documented choice)."""
+    if len(values) == 0:
+        raise ValueError("percentile of empty sequence")
+    if not 0 <= q <= 100:
+        raise ValueError("q must be between 0 and 100")
+    ordered = sorted(float(v) for v in values)
+    if q == 0:
+        return ordered[0]
+    rank = math.ceil(q / 100.0 * len(ordered))
+    return ordered[max(rank - 1, 0)]
+
+
+def summarize(values: Sequence[float]) -> dict[str, float | int]:
+    import numpy as np
+
+    v = np.asarray(values, dtype=float)
+    if v.size == 0:
+        raise ValueError("cannot summarize an empty sequence")
+    return {
+        "n": int(v.size),
+        "mean": float(v.mean()),
+        "std": float(v.std(ddof=1)) if v.size > 1 else 0.0,
+        "min": float(v.min()),
+        "p50": percentile(v, 50),
+        "p95": percentile(v, 95),
+        "max": float(v.max()),
+    }
