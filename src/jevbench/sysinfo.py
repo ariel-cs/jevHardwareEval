@@ -22,3 +22,43 @@ def collect_basic() -> dict:
         "python": platform.python_version(),
         "jevbench": __version__,
     }
+
+
+def read_cpuinfo_linux() -> dict[str, str]:
+    """Parse /proc/cpuinfo into a flat dict (first processor block)."""
+    info: dict[str, str] = {}
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    break
+                key, _, value = line.partition(":")
+                info[key.strip()] = value.strip()
+    except OSError:
+        return {}
+    return info
+
+
+def cpu_model() -> str:
+    system = platform.system()
+    if system == "Linux":
+        return read_cpuinfo_linux().get("model name", platform.processor() or "unknown")
+    if system == "Darwin":
+        return _run(["sysctl", "-n", "machdep.cpu.brand_string"])
+    if system == "Windows":
+        return _run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor).Name",
+            ]
+        )
+    return platform.processor() or "unknown"
+
+
+def cpu_flags() -> list[str]:
+    if platform.system() == "Linux":
+        raw = read_cpuinfo_linux().get("flags", "")
+        return raw.split()
+    return []
