@@ -34,3 +34,26 @@ def summarize(values: Sequence[float]) -> dict[str, float | int]:
         "p95": percentile(v, 95),
         "max": float(v.max()),
     }
+
+
+def bootstrap_ci(
+    values: Sequence[float],
+    stat=None,
+    n_boot: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> list[float]:
+    """Percentile bootstrap confidence interval for ``stat`` (median by default)."""
+    import numpy as np
+
+    if stat is None:
+        stat = np.median
+    v = np.asarray(values, dtype=float)
+    if v.size == 0:
+        raise ValueError("cannot bootstrap an empty sequence")
+    rng = np.random.default_rng(seed)
+    boots = np.array([stat(rng.choice(v, size=v.size, replace=True)) for _ in range(n_boot)])
+    return [
+        float(np.percentile(boots, 100 * alpha / 2)),
+        float(np.percentile(boots, 100 * (1 - alpha / 2))),
+    ]
