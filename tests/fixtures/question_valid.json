@@ -1,0 +1,10 @@
+{
+  "id": "q-0001",
+  "text_ref": "short_policy_01",
+  "question": "Does the policy allow a refund after 30 days?",
+  "type": "yesno",
+  "category": "stated_fact",
+  "label": true,
+  "difficulty": "easy",
+  "notes": "resposta explícita no parágrafo 2"
+}

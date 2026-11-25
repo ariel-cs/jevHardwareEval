@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "machine_id": "C1",
+  "timestamp_utc": "2026-11-24T19:00:00Z",
+  "os": {"name": "Linux", "version": "6.8.0", "distro": "Ubuntu 24.04"},
+  "arch": "x86_64",
+  "cpu": {
+    "model": "Intel Core Ultra 7 255H",
+    "physical_cores": 16,
+    "logical_cores": 16,
+    "flags": ["avx2", "avx512f"],
+    "avx2": true,
+    "apple_silicon": false,
+    "max_mhz": 5100
+  },
+  "ram": {"total_gb": 32.0, "speed_mts": null},
+  "power": {"state": "ac", "plan": "performance"},
+  "software": {
+    "python": "3.12.1",
+    "jevbench": "0.1.0",
+    "jev_binary_version": "tbd",
+    "jev_model_sha256": null
+  },
+  "notes": "fixture ilustrativa"
+}
