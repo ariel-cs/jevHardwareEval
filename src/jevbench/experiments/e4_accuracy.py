@@ -104,3 +104,31 @@ def accuracy_summary(predictions: list[dict]) -> dict:
         "accuracy_ci95": overall["accuracy_ci95"],
         "by_category": by_category,
     }
+
+
+def align_predictions(a: list[dict], b: list[dict]) -> tuple[list[dict], list[dict]]:
+    by_id_a = {item["id"]: item for item in a}
+    by_id_b = {item["id"]: item for item in b}
+    common = sorted(set(by_id_a) & set(by_id_b))
+    if not common:
+        raise ValueError("no common questions between predictions")
+    return [by_id_a[key] for key in common], [by_id_b[key] for key in common]
+
+
+def parity_and_loss(a: list[dict], b: list[dict]) -> dict:
+    from jevbench.stats import mean_abs_diff
+
+    aligned_a, aligned_b = align_predictions(a, b)
+    accuracy_a = sum(1 for item in aligned_a if item["correct"]) / len(aligned_a)
+    accuracy_b = sum(1 for item in aligned_b if item["correct"]) / len(aligned_b)
+    return {
+        "n": len(aligned_a),
+        "mean_abs_diff_p": round(
+            mean_abs_diff(
+                [item["p_yes"] for item in aligned_a],
+                [item["p_yes"] for item in aligned_b],
+            ),
+            4,
+        ),
+        "loss_pp": round((accuracy_a - accuracy_b) * 100, 2),
+    }
