@@ -36,3 +36,22 @@ def build_scenarios(
                 scenarios.append(Scenario(thread_count, text_size, n_questions, "distinct"))
             scenarios.append(Scenario(thread_count, text_size, 1, "repeat"))
     return scenarios
+
+
+WARMUP = 3
+REPEATS = 30
+COOLDOWN_S = 20.0
+THROUGHPUT_S = 60.0
+
+
+def make_questions(n: int) -> list[dict[str, str]]:
+    return [
+        {"type": "yesno", "text": f"Is statement {index + 1} supported by the text?"}
+        for index in range(n)
+    ]
+
+
+def warmup(client, texts: list[str], n_questions: int, warmup_n: int = WARMUP) -> None:
+    questions = make_questions(n_questions)
+    for index in range(warmup_n):
+        client.decide(texts[index % len(texts)], questions)
