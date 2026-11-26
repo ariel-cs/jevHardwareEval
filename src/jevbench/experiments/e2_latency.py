@@ -105,3 +105,100 @@ def throughput(
         completed += 1
         index += 1
     return completed / duration_s
+
+
+def summarize_scenario(
+    scenario: Scenario, samples_ms: list[float], throughput_rps: float | None = None
+) -> dict:
+    from jevbench.stats import bootstrap_ci, summarize
+
+    summary = summarize(samples_ms)
+    return {
+        "key": scenario.key,
+        "threads": scenario.threads,
+        "text_size": scenario.text_size,
+        "n_questions": scenario.n_questions,
+        "cache_mode": scenario.cache_mode,
+        "samples_ms": [round(value, 3) for value in samples_ms],
+        "summary": summary,
+        "median_ci95_ms": [round(value, 3) for value in bootstrap_ci(samples_ms)],
+        "throughput_rps": throughput_rps,
+    }
+
+
+def run_e2(
+    machine_id: str,
+    binary: str,
+    data_dir,
+    logical_cores: int,
+    model_dir: str | None = None,
+    port: int = 8017,
+    seed: int = 42,
+    warmup_n: int = WARMUP,
+    repeats: int = REPEATS,
+    cooldown_s: float = COOLDOWN_S,
+    throughput_s: float = THROUGHPUT_S,
+    timeout: float = 30.0,
+    run_id: str | None = None,
+    start_fn=None,
+    stop_fn=None,
+    client_cls=None,
+    sleep_fn=None,
+) -> dict:
+    from jevbench.client import JevClient
+    from jevbench.experiments import make_envelope, new_run_id, utc_now
+    from jevbench.process import start_server, stop_server
+
+    start_fn = start_fn or start_server
+    stop_fn = stop_fn or stop_server
+    client_cls = client_cls or JevClient
+    run_id = run_id or new_run_id()
+    started_utc = utc_now()
+    texts = {size: load_texts(data_dir, size) for size in ("short", "long")}
+    scenarios = shuffle_scenarios(build_scenarios(logical_cores), seed)
+    results = []
+
+    for scenario in scenarios:
+        proc = None
+        try:
+            proc, _health = start_fn(binary, model_dir, scenario.threads, port, timeout)
+            client = client_cls(base_url=f"http://127.0.0.1:{port}", timeout=timeout)
+            try:
+                scenario_texts = texts[scenario.text_size]
+                warmup(client, scenario_texts, scenario.n_questions, warmup_n)
+                samples = []
+                for index in range(repeats):
+                    text = choose_text(scenario_texts, index, scenario.cache_mode)
+                    elapsed_ms, _payload = client.decide(
+                        text, make_questions(scenario.n_questions)
+                    )
+                    samples.append(elapsed_ms)
+                rps = throughput(
+                    client, scenario_texts, scenario.n_questions, duration_s=throughput_s
+                )
+                results.append(summarize_scenario(scenario, samples, rps))
+            finally:
+                client.close()
+        except Exception as exc:  # noqa: BLE001 - a failed scenario is data
+            results.append({"key": scenario.key, "threads": scenario.threads, "error": str(exc)})
+        finally:
+            if proc is not None:
+                stop_fn(proc)
+            cooldown(cooldown_s, sleep_fn=sleep_fn)
+
+    data = {
+        "scenarios": results,
+        "texts": {
+            size: [path.name for path in sorted((data_dir / "texts").glob(f"{size}_*.txt"))]
+            for size in ("short", "long")
+        },
+    }
+    config = {
+        "warmup": warmup_n,
+        "repeats": repeats,
+        "cooldown_s": cooldown_s,
+        "throughput_s": throughput_s,
+        "seed": seed,
+    }
+    jev = {"binary_version": None, "model_sha256": None, "variant": "openvino_int8"}
+    return make_envelope("e2_latency", machine_id, run_id, seed, config, jev, started_utc, data)
