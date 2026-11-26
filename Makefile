@@ -10,3 +10,15 @@ test:
 
 lint:
 	.venv/bin/ruff check .
+
+validate:
+	PYTHONPATH=src .venv/bin/python -m jevbench.cli validate --root results
+
+run:
+	PYTHONPATH=src .venv/bin/python -m jevbench.cli run-all --machine $(MACHINE)
+
+validate:
+	PYTHONPATH=src .venv/bin/python -m jevbench.cli validate --root results
+
+run:
+	PYTHONPATH=src .venv/bin/python -m jevbench.cli run-all --machine $(MACHINE)
