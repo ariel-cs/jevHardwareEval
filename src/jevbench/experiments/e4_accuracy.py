@@ -27,3 +27,51 @@ def select_variant(name: str) -> dict:
 
 def variant_model_dir(base_dir: str | Path, name: str) -> Path:
     return Path(base_dir) / select_variant(name)["model_subdir"]
+
+
+def load_questions(path: str | Path) -> list[dict]:
+    import json
+
+    questions = []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                questions.append(json.loads(line))
+    return questions
+
+
+def load_texts_by_ref(data_dir: str | Path) -> dict[str, str]:
+    root = Path(data_dir) / "texts"
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(root.glob("*.txt"))}
+
+
+def extract_p_yes(payload: dict) -> float:
+    """Read P(yes) from a Jev response, isolating the [VERIFICAR] format."""
+    if payload.get("questions"):
+        first = payload["questions"][0]
+        if isinstance(first, dict) and "p_yes" in first:
+            return float(first["p_yes"])
+    for key in ("p_yes", "probability", "score"):
+        if key in payload:
+            return float(payload[key])
+    raise KeyError(f"could not find P(yes) in response keys: {sorted(payload)}")
+
+
+def collect_predictions(client, texts: dict[str, str], questions: list[dict]) -> list[dict]:
+    predictions = []
+    for question in questions:
+        state = texts[question["text_ref"]]
+        elapsed_ms, payload = client.decide(state, [question["question"]])
+        p_yes = extract_p_yes(payload)
+        predicted = p_yes >= 0.5
+        predictions.append(
+            {
+                "id": question["id"],
+                "category": question["category"],
+                "p_yes": p_yes,
+                "pred": predicted,
+                "correct": predicted == question["label"],
+                "elapsed_ms": round(elapsed_ms, 3),
+            }
+        )
+    return predictions
