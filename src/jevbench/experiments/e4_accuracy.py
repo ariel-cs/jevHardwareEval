@@ -75,3 +75,32 @@ def collect_predictions(client, texts: dict[str, str], questions: list[dict]) ->
             }
         )
     return predictions
+
+
+def accuracy_summary(predictions: list[dict]) -> dict:
+    from jevbench.stats import wilson_interval
+
+    if not predictions:
+        raise ValueError("no predictions")
+
+    def subset_accuracy(subset: list[dict]) -> dict:
+        n = len(subset)
+        k = sum(1 for item in subset if item["correct"])
+        return {
+            "n": n,
+            "accuracy": k / n,
+            "accuracy_ci95": [round(value, 4) for value in wilson_interval(k, n)],
+        }
+
+    overall = subset_accuracy(predictions)
+    categories = sorted({item["category"] for item in predictions})
+    by_category = {
+        category: subset_accuracy([item for item in predictions if item["category"] == category])
+        for category in categories
+    }
+    return {
+        "n": overall["n"],
+        "accuracy": overall["accuracy"],
+        "accuracy_ci95": overall["accuracy_ci95"],
+        "by_category": by_category,
+    }
