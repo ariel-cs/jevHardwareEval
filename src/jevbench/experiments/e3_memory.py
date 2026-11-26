@@ -76,8 +76,12 @@ def run_e3(
         if proc is not None:
             stop_fn(proc)
 
+    phases = phases_from_samples(
+        idle, first_long, cache_full, max(cache_full, first_long, idle)
+    )
+    phases = compare_with_vendor(phases, total_ram_fn())
     data = {
-        "phases": phases_from_samples(idle, first_long, cache_full, max(cache_full, first_long, idle)),
+        "phases": phases,
         "ram_free_gb_before": round(before_free, 2),
         "ram_free_gb_after": round(free_ram_fn(), 2),
         "ram_total_gb": round(total_ram_fn(), 1),
@@ -86,3 +90,21 @@ def run_e3(
     config = {"max_cache_texts": max_cache_texts, "seed": seed}
     jev = {"binary_version": None, "model_sha256": None, "variant": "openvino_int8"}
     return make_envelope("e3_memory", machine_id, run_id, seed, config, jev, started_utc, data)
+
+
+VENDOR_REFERENCE_MB = {"idle": 1000.0, "cache_full": 1400.0}
+
+
+def compare_with_vendor(phases: list[dict], total_ram_gb: float) -> list[dict]:
+    """Annotate each phase with the vendor reference and its share of RAM."""
+    enriched = []
+    for phase in phases:
+        item = dict(phase)
+        reference = VENDOR_REFERENCE_MB.get(phase["name"])
+        item["vendor_reference_mb"] = reference
+        item["delta_vs_vendor_mb"] = (
+            round(phase["rss_mb"] - reference, 1) if reference is not None else None
+        )
+        item["pct_total_ram"] = round(phase["rss_mb"] / (total_ram_gb * 1024) * 100, 2)
+        enriched.append(item)
+    return enriched
