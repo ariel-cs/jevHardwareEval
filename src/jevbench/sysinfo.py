@@ -89,7 +89,12 @@ def max_mhz() -> float | None:
             return round(int(raw) / 1_000_000, 1)
     elif system == "Windows":
         raw = _run(
-            ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).MaxClockSpeed"]
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_Processor).MaxClockSpeed",
+            ]
         )
     try:
         return float(raw) if raw else None
