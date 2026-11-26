@@ -55,3 +55,20 @@ def warmup(client, texts: list[str], n_questions: int, warmup_n: int = WARMUP) -
     questions = make_questions(n_questions)
     for index in range(warmup_n):
         client.decide(texts[index % len(texts)], questions)
+
+
+def choose_text(texts: list[str], index: int, cache_mode: str) -> str:
+    if cache_mode == "repeat":
+        return texts[0]
+    if cache_mode == "distinct":
+        return texts[index % len(texts)]
+    raise ValueError(f"unknown cache mode: {cache_mode}")
+
+
+def load_texts(data_dir, text_size: str) -> list[str]:
+    from pathlib import Path
+
+    paths = sorted(Path(data_dir, "texts").glob(f"{text_size}_*.txt"))
+    if not paths:
+        raise FileNotFoundError(f"no {text_size} texts under {data_dir}")
+    return [path.read_text(encoding="utf-8") for path in paths]
