@@ -72,3 +72,11 @@ def load_texts(data_dir, text_size: str) -> list[str]:
     if not paths:
         raise FileNotFoundError(f"no {text_size} texts under {data_dir}")
     return [path.read_text(encoding="utf-8") for path in paths]
+
+
+def shuffle_scenarios(scenarios: list[Scenario], seed: int) -> list[Scenario]:
+    import random
+
+    shuffled = list(scenarios)
+    random.Random(seed).shuffle(shuffled)
+    return shuffled
