@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from typing import Any
 
@@ -28,8 +29,17 @@ def build_question(q: str | dict[str, Any]) -> dict[str, Any]:
 class JevClient:
     """Persistent HTTP client so TCP handshakes stay out of the measurements."""
 
-    def __init__(self, base_url: str = DEFAULT_BASE_URL, timeout: float = 30.0) -> None:
-        self._client = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout)
+    def __init__(
+        self,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = 30.0,
+        api_key: str | None = None,
+    ) -> None:
+        key = api_key if api_key is not None else os.environ.get("JEV_API_KEY")
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        self._client = httpx.Client(
+            base_url=base_url.rstrip("/"), timeout=timeout, headers=headers
+        )
 
     def close(self) -> None:
         self._client.close()
