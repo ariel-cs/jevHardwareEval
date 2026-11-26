@@ -80,3 +80,28 @@ def shuffle_scenarios(scenarios: list[Scenario], seed: int) -> list[Scenario]:
     shuffled = list(scenarios)
     random.Random(seed).shuffle(shuffled)
     return shuffled
+
+
+def cooldown(seconds: float = COOLDOWN_S, sleep_fn=None) -> None:
+    import time
+
+    sleep_fn = sleep_fn or time.sleep
+    if seconds > 0:
+        sleep_fn(seconds)
+
+
+def throughput(
+    client, texts: list[str], n_questions: int, duration_s: float = THROUGHPUT_S
+) -> float:
+    """Sequential requests completed per second during ``duration_s``."""
+    import time
+
+    questions = make_questions(n_questions)
+    deadline = time.perf_counter() + duration_s
+    completed = 0
+    index = 0
+    while time.perf_counter() < deadline:
+        client.decide(texts[index % len(texts)], questions)
+        completed += 1
+        index += 1
+    return completed / duration_s
