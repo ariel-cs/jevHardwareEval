@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from jevbench.report.summary import build_summary, load_run
@@ -92,5 +93,63 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
     parts = [
         _header(summary, run["machine"]),
         _run_sheet(run, summary),
+        _machine(run["machine"]),
+        _e1(run["e1_compat"]),
     ]
+
+    parts.extend(
+        [
+            _traceability(run_dir),
+        ]
+    )
     return "\n\n".join(parts) + "\n"
+
+
+def _machine(machine: dict) -> str:
+    cpu = machine["cpu"]
+    rows = [
+        ["CPU", cpu["model"]],
+        ["Núcleos físicos / lógicos", f"{cpu['physical_cores']} / {cpu['logical_cores']}"],
+        ["Flags relevantes", ", ".join(cpu.get("flags", [])[:8]) or "n/d"],
+        ["AVX2", _fmt(cpu.get("avx2"))],
+        ["Apple silicon", _fmt(cpu.get("apple_silicon"))],
+        ["RAM", f"{_fmt(machine['ram']['total_gb'])} GB"],
+        ["SO", f"{machine['os']['name']} {machine['os']['version']}"],
+        ["Distribuição", machine["os"].get("distro") or "n/d"],
+        ["Energia", (machine.get("power") or {}).get("state") or "n/d"],
+        ["Governor / plano", (machine.get("power") or {}).get("plan") or "n/d"],
+    ]
+    return "## 1. Máquina\n\n" + _table(["Item", "Valor"], rows)
+
+
+def _e1(e1: dict | None) -> str:
+    if e1 is None:
+        return "## 2. E1 — Compatibilidade\n\nnão coletado."
+    data = e1["data"]
+    rows = [
+        ["Status", data.get("status")],
+        ["Estágio da falha", data.get("failure_stage") or "—"],
+        ["Erro", data.get("error") or "—"],
+        ["Inicialização", f"{_fmt(data.get('startup_s'), 3)} s"],
+        ["RSS ocioso", f"{_fmt(data.get('rss_idle_mb'))} MB"],
+        ["Modelo (/health)", ((data.get("health") or {}).get("model_sha256") or "n/d")[:12]],
+    ]
+    return "## 2. E1 — Compatibilidade\n\n" + _table(["Campo", "Valor"], rows)
+
+
+def _traceability(run_dir: str | Path) -> str:
+    root = Path(run_dir)
+    rows = []
+    for name in (
+        "machine.json",
+        "e1_compat.json",
+        "e2_latency.json",
+        "e3_memory.json",
+        "e4_accuracy.json",
+        "notes.md",
+    ):
+        path = root / name
+        if path.exists():
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+            rows.append([name, digest, path.stat().st_size])
+    return "## Rastreabilidade\n\n" + _table(["Arquivo", "sha256", "Bytes"], rows)
