@@ -2,3 +2,7 @@
 {"id":"q-0002","text_ref":"short_policy_01","question":"Is the original receipt required for a refund?","type":"yesno","category":"stated_fact","label":true,"difficulty":"easy","notes":"stated explicitly"}
 {"id":"q-0003","text_ref":"short_warranty_01","question":"Does the warranty cover accidental damage?","type":"yesno","category":"stated_fact","label":false,"difficulty":"easy","notes":"explicitly excluded"}
 {"id":"q-0004","text_ref":"long_report_01","question":"Did the pilot reduce the average waiting time?","type":"yesno","category":"stated_fact","label":true,"difficulty":"easy","notes":"18 to 11 minutes"}
+{"id":"q-0005","text_ref":"short_warranty_01","question":"If the warranty lasts 12 months, does it expire after 18 months?","type":"yesno","category":"computation","label":false,"difficulty":"easy","notes":"12 months is shorter than 18"}
+{"id":"q-0006","text_ref":"short_policy_01","question":"If a customer buys 3 items at 20 dollars each, is the total 60 dollars?","type":"yesno","category":"computation","label":true,"difficulty":"easy","notes":"3 x 20 = 60"}
+{"id":"q-0007","text_ref":"long_report_01","question":"If 120 requests were served in 60 seconds, is the rate 2 requests per second?","type":"yesno","category":"computation","label":true,"difficulty":"easy","notes":"120 / 60 = 2"}
+{"id":"q-0008","text_ref":"long_policy_01","question":"If a fee is 10 percent of 200 dollars, is it 30 dollars?","type":"yesno","category":"computation","label":false,"difficulty":"easy","notes":"10 percent of 200 is 20"}
