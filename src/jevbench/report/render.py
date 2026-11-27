@@ -16,7 +16,7 @@ def _fmt(value, digits: int = 1) -> str:
         return "n/d"
     if isinstance(value, bool):
         return "sim" if value else "não"
-    if isinstance(value, int):
+    if isinstance(value, (int, str)):
         return str(value)
     return f"{value:.{digits}f}"
 

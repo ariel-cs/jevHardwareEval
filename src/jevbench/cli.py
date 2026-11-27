@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--check", action="store_true", help="falha se o relatório estiver velho")
     report.add_argument("--consolidate", action="store_true", help="gera o relatório da máquina")
     report.add_argument("--results-dir", type=Path, default=Path("results"))
+    report.add_argument("--compare", action="store_true", help="gera a comparação entre máquinas")
     return parser
 
 
@@ -113,6 +114,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         from jevbench.report.machine import write_machine_report
 
         print(write_machine_report(args.machine, args.results_dir))
+    if args.compare:
+        from jevbench.report.compare import write_comparison
+
+        print(write_comparison(args.results_dir))
     return 0
 
 
