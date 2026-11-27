@@ -27,6 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--machine", required=True)
     report.add_argument("--run", default="latest")
     report.add_argument("--run-dir", type=Path, default=None)
+    report.add_argument("--check", action="store_true", help="falha se o relatório estiver velho")
     return parser
 
 
@@ -100,8 +101,34 @@ def cmd_report(args: argparse.Namespace) -> int:
     run_dir = resolve_run_dir(args.machine, args.run, args.run_dir)
     text = render_report(run_dir)
     path = run_dir / "report.md"
+    summary_path = run_dir / "summary.json"
+    if args.check:
+        return _check_report(run_dir, text, path, summary_path)
     path.write_text(text, encoding="utf-8")
-    summary_path = write_summary(run_dir)
     print(path)
-    print(summary_path)
+    print(write_summary(run_dir))
     return 0
+
+
+def _check_report(run_dir: Path, text: str, path: Path, summary_path: Path) -> int:
+    from jevbench.io import load_json
+    from jevbench.report.summary import build_summary
+
+    errors = []
+    if not path.exists():
+        errors.append(f"falta {path}")
+    elif path.read_text(encoding="utf-8") != text:
+        errors.append(f"{path} desatualizado")
+    if not summary_path.exists():
+        errors.append(f"falta {summary_path}")
+    else:
+        existing = load_json(summary_path)
+        current = build_summary(run_dir)
+        for key in ("metrics", "viability"):
+            if existing.get(key) != current.get(key):
+                errors.append(f"{summary_path}: {key} divergente")
+    for error in errors:
+        print(error)
+    if not errors:
+        print("relatório atualizado")
+    return 1 if errors else 0
