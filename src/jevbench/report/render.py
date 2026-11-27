@@ -101,9 +101,11 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
         [
             _latency(run["e2_latency"]),
             _factor_reading(run["e2_latency"]),
+            _chart(run["e2_latency"]),
             _traceability(run_dir),
         ]
     )
+    parts = [part for part in parts if part]
     return "\n\n".join(parts) + "\n"
 
 
@@ -210,3 +212,14 @@ def _factor_reading(e2: dict | None) -> str:
         return ""
     return "### 3.2 Leitura dos fatores\n\n" + "
 ".join(f"- {line}" for line in bullets)
+
+
+def _chart(e2: dict | None) -> str:
+    if e2 is None:
+        return ""
+    from jevbench.report.charts import latency_chart
+
+    chart = latency_chart(e2)
+    if not chart:
+        return ""
+    return "### 3.3 Gráfico\n\n" + chart
