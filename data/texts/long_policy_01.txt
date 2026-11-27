@@ -1,0 +1,27 @@
+Procurement Policy for Research Equipment
+
+This document describes how the laboratory approves and purchases research
+equipment. All requests must be submitted through the internal portal at least
+fifteen business days before the intended purchase. Requests below one thousand
+dollars are approved by the laboratory coordinator. Requests between one thousand
+and five thousand dollars require approval from the department head. Requests above
+five thousand dollars also require approval from the finance office.
+
+Every request must include a technical justification, a comparison of at least two
+vendors, and a delivery estimate. The comparison must list the total cost,
+including shipping, taxes, and a ten percent administrative fee. The administrative
+fee is charged on the equipment price only and is not applied to shipping.
+
+Purchases involving personal data must include a data protection review. Equipment
+that connects to the laboratory network must be inspected by the information
+security team before installation. The inspection usually takes three business
+days and can be scheduled in parallel with the delivery.
+
+After delivery, the requester must register the equipment in the asset system
+within two business days. The registration includes the serial number, the invoice
+number, the location, and the responsible researcher. Equipment that is not
+registered within ten business days may be returned to the vendor.
+
+The laboratory reviews the policy every semester. Suggestions should be sent to the
+procurement committee. The committee meets on the first Monday of each month and
+publishes the minutes on the internal wiki.

@@ -1,0 +1,23 @@
+Pilot Report: Request Routing Service
+
+The pilot ran for six weeks in two regional offices. The goal was to reduce the
+average waiting time of support requests and to measure whether a single routing
+queue could replace the three separate queues used before. During the pilot, 4,320
+requests were processed. The busiest day handled 120 requests in 60 seconds at the
+peak, which corresponds to two requests per second.
+
+Average waiting time fell from 18 minutes to 11 minutes. The share of requests
+resolved on the first contact increased from 62 percent to 71 percent. The number
+of escalations to the second level decreased by 9 percent. Customer satisfaction,
+measured on a five-point scale, moved from 3.8 to 4.1.
+
+The pilot also exposed problems. Agents reported that the new queue hid the history
+of previous interactions, so they had to open a second window to read old notes.
+The routing rules were hard to audit because they were stored in a spreadsheet.
+Two incidents caused delays of more than one hour: one was a network outage and the
+other was a misconfigured rule that sent every request to a single agent.
+
+The team recommends a second pilot with three changes: show the interaction history
+in the same screen, store the routing rules in version control, and add an alert
+when the queue length exceeds fifty requests. The estimated cost of the changes is
+below the original budget. The final decision will be taken after the next review.
