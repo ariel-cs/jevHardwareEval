@@ -31,6 +31,16 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--consolidate", action="store_true", help="gera o relatório da máquina")
     report.add_argument("--results-dir", type=Path, default=Path("results"))
     report.add_argument("--compare", action="store_true", help="gera a comparação entre máquinas")
+
+    for name in ("e1", "e2", "e3", "e4", "run-all"):
+        experiment = sub.add_parser(name)
+        experiment.add_argument("--machine", required=True)
+        experiment.add_argument("--binary", default="jev")
+        experiment.add_argument("--data-dir", type=Path, default=Path("data"))
+        experiment.add_argument("--results-dir", type=Path, default=Path("results"))
+        experiment.add_argument("--model-dir", default=None)
+        experiment.add_argument("--port", type=int, default=8017)
+        experiment.add_argument("--seed", type=int, default=42)
     return parser
 
 
@@ -49,6 +59,21 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "sysinfo":
         return cmd_sysinfo(args)
+    if args.command == "run-all":
+        from jevbench.run_all import run_all
+
+        out = run_all(
+            args.machine,
+            args.binary,
+            args.data_dir,
+            results_dir=args.results_dir,
+            model_dir=args.model_dir,
+            seed=args.seed,
+        )
+        print(out)
+        return 0
+    if args.command in {"e1", "e2", "e3", "e4"}:
+        return cmd_experiment(args)
     if args.command == "report":
         return cmd_report(args)
     if args.command == "validate":
@@ -143,3 +168,70 @@ def _check_report(run_dir: Path, text: str, path: Path, summary_path: Path) -> i
     if not errors:
         print("relatório atualizado")
     return 1 if errors else 0
+
+
+def cmd_experiment(args: argparse.Namespace) -> int:
+    from jevbench.experiments import new_run_id
+    from jevbench.experiments.e1_compat import run_e1
+    from jevbench.experiments.e2_latency import run_e2
+    from jevbench.experiments.e3_memory import run_e3
+    from jevbench.experiments.e4_accuracy import run_e4
+    from jevbench.io import write_result_json
+
+    run_id = new_run_id()
+    out_dir = args.results_dir / args.machine / run_id
+    out_dir.mkdir(parents=True, exist_ok=False)
+    machine = collect_machine(args.machine)
+    write_result_json(out_dir / "machine.json", machine)
+
+    if args.command == "e1":
+        result = run_e1(
+            args.machine,
+            args.binary,
+            model_dir=args.model_dir,
+            port=args.port,
+            seed=args.seed,
+            run_id=run_id,
+        )
+        name = "e1_compat"
+    elif args.command == "e2":
+        result = run_e2(
+            args.machine,
+            args.binary,
+            args.data_dir,
+            logical_cores=machine["cpu"]["logical_cores"],
+            model_dir=args.model_dir,
+            port=args.port,
+            seed=args.seed,
+            run_id=run_id,
+        )
+        name = "e2_latency"
+    elif args.command == "e3":
+        result = run_e3(
+            args.machine,
+            args.binary,
+            args.data_dir,
+            model_dir=args.model_dir,
+            port=args.port,
+            seed=args.seed,
+            run_id=run_id,
+        )
+        name = "e3_memory"
+    else:
+        result = run_e4(
+            args.machine,
+            args.binary,
+            args.data_dir,
+            model_dir=args.model_dir,
+            port=args.port,
+            seed=args.seed,
+            run_id=run_id,
+        )
+        name = "e4_accuracy"
+    write_result_json(out_dir / f"{name}.json", result)
+    print(out_dir / f"{name}.json")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
