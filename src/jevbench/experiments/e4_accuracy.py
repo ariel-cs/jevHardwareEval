@@ -157,3 +157,18 @@ def compare_variants(a: list[dict], b: list[dict]) -> dict:
     comparison = parity_and_loss(a, b)
     comparison.update(mcnemar_between(a, b))
     return comparison
+
+
+def determinism_check(a: list[dict], b: list[dict], tolerance: float = 1e-6) -> dict:
+    aligned_a, aligned_b = align_predictions(a, b)
+    differences = [
+        abs(float(x["p_yes"]) - float(y["p_yes"]))
+        for x, y in zip(aligned_a, aligned_b, strict=True)
+    ]
+    mismatches = sum(1 for difference in differences if difference > tolerance)
+    return {
+        "n": len(differences),
+        "max_abs_diff": round(max(differences), 8),
+        "mismatches": mismatches,
+        "deterministic": mismatches == 0,
+    }
