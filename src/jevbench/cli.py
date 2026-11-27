@@ -95,10 +95,13 @@ def resolve_run_dir(machine: str, run: str, run_dir: Path | None = None) -> Path
 
 def cmd_report(args: argparse.Namespace) -> int:
     from jevbench.report.render import render_report
+    from jevbench.report.summary import write_summary
 
     run_dir = resolve_run_dir(args.machine, args.run, args.run_dir)
     text = render_report(run_dir)
     path = run_dir / "report.md"
     path.write_text(text, encoding="utf-8")
+    summary_path = write_summary(run_dir)
     print(path)
+    print(summary_path)
     return 0

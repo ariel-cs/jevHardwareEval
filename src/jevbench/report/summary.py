@@ -182,3 +182,12 @@ def build_summary(run_dir: str | Path) -> dict:
         "metrics": metrics,
         "viability": assess_viability(metrics, e1, e4),
     }
+
+
+def write_summary(run_dir: str | Path, out_path: str | Path | None = None) -> Path:
+    """Write (or refresh) summary.json next to the run. Derived, safe to overwrite."""
+    from jevbench.io import dump_json_atomic
+
+    target = Path(out_path) if out_path is not None else Path(run_dir) / "summary.json"
+    dump_json_atomic(target, build_summary(run_dir))
+    return target
