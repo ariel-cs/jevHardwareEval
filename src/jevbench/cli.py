@@ -22,6 +22,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     validate = sub.add_parser("validate", help="valida os JSON de results/")
     validate.add_argument("--root", type=Path, default=Path("results"))
+
+    report = sub.add_parser("report", help="gera o relatório Markdown de uma execução")
+    report.add_argument("--machine", required=True)
+    report.add_argument("--run", default="latest")
+    report.add_argument("--run-dir", type=Path, default=None)
     return parser
 
 
@@ -40,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "sysinfo":
         return cmd_sysinfo(args)
+    if args.command == "report":
+        return cmd_report(args)
     if args.command == "validate":
         checked, errors = validate_results(args.root)
         for error in errors:
@@ -72,3 +79,26 @@ def validate_results(root: Path) -> tuple[int, list[str]]:
         except Exception as exc:  # noqa: BLE001 - report the concrete validation error
             errors.append(f"{path}: {exc}")
     return checked, errors
+
+
+def resolve_run_dir(machine: str, run: str, run_dir: Path | None = None) -> Path:
+    if run_dir is not None:
+        return run_dir
+    base = Path("results") / machine
+    if run == "latest":
+        candidates = sorted(path for path in base.iterdir() if path.is_dir())
+        if not candidates:
+            raise SystemExit(f"nenhuma execução em {base}")
+        return candidates[-1]
+    return base / run
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from jevbench.report.render import render_report
+
+    run_dir = resolve_run_dir(args.machine, args.run, args.run_dir)
+    text = render_report(run_dir)
+    path = run_dir / "report.md"
+    path.write_text(text, encoding="utf-8")
+    print(path)
+    return 0
