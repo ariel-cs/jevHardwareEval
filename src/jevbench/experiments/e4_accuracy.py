@@ -172,3 +172,78 @@ def determinism_check(a: list[dict], b: list[dict], tolerance: float = 1e-6) -> 
         "mismatches": mismatches,
         "deterministic": mismatches == 0,
     }
+
+
+def run_e4(
+    machine_id: str,
+    binary: str,
+    data_dir,
+    model_dir: str | None = None,
+    variants: list[str] | None = None,
+    reference: str = DEFAULT_REFERENCE,
+    port: int = 8017,
+    seed: int = 42,
+    timeout: float = 30.0,
+    run_id: str | None = None,
+    start_fn=None,
+    stop_fn=None,
+    client_cls=None,
+    reference_predictions: list[dict] | None = None,
+) -> dict:
+    from pathlib import Path
+
+    from jevbench.client import JevClient
+    from jevbench.experiments import make_envelope, new_run_id, utc_now
+    from jevbench.process import start_server, stop_server
+
+    start_fn = start_fn or start_server
+    stop_fn = stop_fn or stop_server
+    client_cls = client_cls or JevClient
+    run_id = run_id or new_run_id()
+    started_utc = utc_now()
+    questions = load_questions(Path(data_dir) / "questions.jsonl")
+    texts = load_texts_by_ref(data_dir)
+    names = variants or list(VARIANTS)
+    if reference not in names:
+        raise ValueError(f"reference variant {reference} is not in {names}")
+
+    variant_results = []
+    for name in names:
+        model_path = variant_model_dir(model_dir, name) if model_dir else None
+        proc = None
+        try:
+            proc, _health = start_fn(binary, model_path, None, port, timeout)
+            client = client_cls(base_url=f"http://127.0.0.1:{port}", timeout=timeout)
+            try:
+                predictions = collect_predictions(client, texts, questions)
+            finally:
+                client.close()
+        finally:
+            if proc is not None:
+                stop_fn(proc)
+        accuracy = accuracy_summary(predictions)
+        variant_results.append({"variant": name, **accuracy, "predictions": predictions})
+
+    reference_result = next(item for item in variant_results if item["variant"] == reference)
+    comparisons = []
+    for item in variant_results:
+        if item["variant"] == reference:
+            continue
+        comparison = compare_variants(reference_result["predictions"], item["predictions"])
+        comparison.update({"a": reference, "b": item["variant"]})
+        comparisons.append(comparison)
+
+    data = {
+        "reference": reference,
+        "variants": variant_results,
+        "comparisons": comparisons,
+        "determinism": None,
+    }
+    if reference_predictions is not None:
+        data["determinism"] = determinism_check(
+            reference_predictions, reference_result["predictions"]
+        )
+
+    config = {"reference": reference, "variants": names, "timeout_s": timeout, "seed": seed}
+    jev = {"binary_version": None, "model_sha256": None, "variant": reference}
+    return make_envelope("e4_accuracy", machine_id, run_id, seed, config, jev, started_utc, data)
