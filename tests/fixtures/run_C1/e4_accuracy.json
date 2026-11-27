@@ -1,0 +1,391 @@
+{
+  "config": {
+    "reference": "gguf_q8_0",
+    "seed": 42,
+    "timeout_s": 30.0,
+    "variants": [
+      "gguf_q8_0",
+      "gguf_q4_k_m",
+      "openvino_int8"
+    ]
+  },
+  "data": {
+    "comparisons": [
+      {
+        "a": "gguf_q8_0",
+        "b": "gguf_q4_k_m",
+        "c": 1,
+        "loss_pp": 0.0,
+        "mean_abs_diff_p": 0.1067,
+        "n": 12,
+        "p_value": 0.4795,
+        "statistic": 0.5
+      },
+      {
+        "a": "gguf_q8_0",
+        "b": "openvino_int8",
+        "c": 1,
+        "loss_pp": -8.33,
+        "mean_abs_diff_p": 0.0533,
+        "n": 12,
+        "p_value": 1.0,
+        "statistic": 0.0
+      }
+    ],
+    "determinism": null,
+    "reference": "gguf_q8_0",
+    "variants": [
+      {
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.2538,
+          0.7462
+        ],
+        "by_category": {
+          "computation": {
+            "accuracy": 0.3333333333333333,
+            "accuracy_ci95": [
+              0.0968,
+              0.7
+            ],
+            "n": 6
+          },
+          "stated_fact": {
+            "accuracy": 0.6666666666666666,
+            "accuracy_ci95": [
+              0.3,
+              0.9032
+            ],
+            "n": 6
+          }
+        },
+        "n": 12,
+        "predictions": [
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0001",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0002",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0003",
+            "p_yes": 0.85,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0004",
+            "p_yes": 0.86,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0005",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0006",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0007",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0008",
+            "p_yes": 0.85,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0009",
+            "p_yes": 0.22,
+            "pred": false
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0010",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0011",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0012",
+            "p_yes": 0.84,
+            "pred": true
+          }
+        ],
+        "variant": "gguf_q8_0"
+      },
+      {
+        "accuracy": 0.5,
+        "accuracy_ci95": [
+          0.2538,
+          0.7462
+        ],
+        "by_category": {
+          "computation": {
+            "accuracy": 0.5,
+            "accuracy_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "n": 6
+          },
+          "stated_fact": {
+            "accuracy": 0.5,
+            "accuracy_ci95": [
+              0.1876,
+              0.8124
+            ],
+            "n": 6
+          }
+        },
+        "n": 12,
+        "predictions": [
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0001",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0002",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0003",
+            "p_yes": 0.85,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0004",
+            "p_yes": 0.86,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0005",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0006",
+            "p_yes": 0.19,
+            "pred": false
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0007",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0008",
+            "p_yes": 0.85,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0009",
+            "p_yes": 0.86,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0010",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0011",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0012",
+            "p_yes": 0.84,
+            "pred": true
+          }
+        ],
+        "variant": "gguf_q4_k_m"
+      },
+      {
+        "accuracy": 0.5833333333333334,
+        "accuracy_ci95": [
+          0.3195,
+          0.8067
+        ],
+        "by_category": {
+          "computation": {
+            "accuracy": 0.3333333333333333,
+            "accuracy_ci95": [
+              0.0968,
+              0.7
+            ],
+            "n": 6
+          },
+          "stated_fact": {
+            "accuracy": 0.8333333333333334,
+            "accuracy_ci95": [
+              0.4365,
+              0.9699
+            ],
+            "n": 6
+          }
+        },
+        "n": 12,
+        "predictions": [
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0001",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0002",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0003",
+            "p_yes": 0.21,
+            "pred": false
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0004",
+            "p_yes": 0.86,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": false,
+            "id": "q-0005",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "stated_fact",
+            "correct": true,
+            "id": "q-0006",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0007",
+            "p_yes": 0.84,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0008",
+            "p_yes": 0.85,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0009",
+            "p_yes": 0.22,
+            "pred": false
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0010",
+            "p_yes": 0.82,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": true,
+            "id": "q-0011",
+            "p_yes": 0.83,
+            "pred": true
+          },
+          {
+            "category": "computation",
+            "correct": false,
+            "id": "q-0012",
+            "p_yes": 0.84,
+            "pred": true
+          }
+        ],
+        "variant": "openvino_int8"
+      }
+    ]
+  },
+  "experiment": "e4_accuracy",
+  "finished_utc": "2026-11-24T19:31:12Z",
+  "jev": {
+    "binary_version": "tbd",
+    "model_sha256": "abc123",
+    "variant": "gguf_q8_0"
+  },
+  "machine_id": "C1",
+  "run_id": "20261124-190000",
+  "schema_version": "1.0",
+  "seed": 42,
+  "started_utc": "2026-11-24T19:00:00Z"
+}

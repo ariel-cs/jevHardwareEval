@@ -1,0 +1,35 @@
+{
+  "config": {
+    "threads": null,
+    "timeout_s": 120.0
+  },
+  "data": {
+    "error": null,
+    "failure_stage": null,
+    "health": {
+      "model_sha256": "abc123",
+      "status": "ok"
+    },
+    "prerequisites": {
+      "apple_silicon": false,
+      "avx2": true,
+      "free_ram_gb": 28.4,
+      "ok": true
+    },
+    "rss_idle_mb": 1010.0,
+    "startup_s": 1.842,
+    "status": "ok"
+  },
+  "experiment": "e1_compat",
+  "finished_utc": "2026-11-24T19:31:12Z",
+  "jev": {
+    "binary_version": "tbd",
+    "model_sha256": "abc123",
+    "variant": "openvino_int8"
+  },
+  "machine_id": "C1",
+  "run_id": "20261124-190000",
+  "schema_version": "1.0",
+  "seed": 42,
+  "started_utc": "2026-11-24T19:00:00Z"
+}
