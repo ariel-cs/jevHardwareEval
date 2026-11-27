@@ -104,6 +104,7 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
             _chart(run["e2_latency"]),
             _memory(run["e3_memory"]),
             _accuracy(run["e4_accuracy"]),
+            _viability(summary),
             _traceability(run_dir),
         ]
     )
@@ -303,4 +304,44 @@ def _accuracy(e4: dict | None) -> str:
         + "\n\n### 5.2 Comparações\n\n"
         + comparison_table
         + f"\n\nDeterminismo: {deterministic}."
+    )
+
+
+def _viability(summary: dict) -> str:
+    from jevbench.report.summary import THRESHOLDS
+
+    metrics = summary["metrics"]
+    viability = summary["viability"]
+    rows = [
+        ["Compatibilidade", "E1 ok", _fmt(viability.get("compatibility"))],
+        [
+            "Latência",
+            f"p95 < {THRESHOLDS['latency_p95_ms']:.0f} ms",
+            f"{_fmt(metrics.get('lat.worst_p95_ms'), 2)} ms",
+        ],
+        [
+            "Memória",
+            f"pico < {THRESHOLDS['memory_pct_ram']:.0f}% da RAM",
+            f"{_fmt(metrics.get('mem.peak_pct_ram'), 2)}%",
+        ],
+        [
+            "Precisão",
+            f"perda <= {THRESHOLDS['accuracy_loss_pp']:.0f} p.p.",
+            f"{_fmt(metrics.get('acc.worst_loss_pp'), 1)} p.p.",
+        ],
+    ]
+    enriched = [
+        [criterion, limit, value, VERDICT_ICON.get(viability.get(key), "⚠️")]
+        for (criterion, limit, value), key in zip(
+            rows,
+            ("compatibility", "latency", "memory", "accuracy"),
+            strict=True,
+        )
+    ]
+    table = _table(["Critério", "Limiar", "Valor", "Situação"], enriched)
+    overall = viability.get("overall", "unknown")
+    return (
+        "## 6. Viabilidade\n\n"
+        + table
+        + f"\n\n**Resultado geral:** {VERDICT_ICON.get(overall, '⚠️')} {overall}."
     )
