@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+from jevbench.report.notes import read_notes
 from jevbench.report.summary import build_summary, load_run
 
 VERDICT_ICON = {"pass": "✅", "fail": "❌", "unknown": "⚠️"}
@@ -90,6 +91,8 @@ def _run_sheet(run: dict, summary: dict) -> str:
 def render_report(run_dir: str | Path, notes: str | None = None) -> str:
     run = load_run(run_dir)
     summary = build_summary(run_dir)
+    if notes is None:
+        notes = read_notes(run_dir)
     parts = [
         _header(summary, run["machine"]),
         _run_sheet(run, summary),
@@ -108,6 +111,8 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
             _traceability(run_dir),
         ]
     )
+    if notes:
+        parts.insert(len(parts) - 1, _notes(notes))
     parts = [part for part in parts if part]
     return "\n\n".join(parts) + "\n"
 
@@ -201,20 +206,23 @@ def _factor_reading(e2: dict | None) -> str:
     bullets = []
     p50s = [item["summary"]["p50"] for item in scenarios.values()]
     if p50s:
-        bullets.append(f"Menor p50: {_fmt(min(p50s), 2)} ms; maior p95: "
-                       f"{_fmt(max(item['summary']['p95'] for item in scenarios.values()), 2)} ms.")
+        worst_p95 = max(item["summary"]["p95"] for item in scenarios.values())
+        bullets.append(
+            f"Menor p50: {_fmt(min(p50s), 2)} ms; maior p95: {_fmt(worst_p95, 2)} ms."
+        )
     distinct = scenarios.get("t2_short_q1_distinct")
     repeat = scenarios.get("t2_short_q1_repeat")
     if distinct and repeat:
-        gain = (distinct["summary"]["p50"] - repeat["summary"]["p50"])
+        gain = distinct["summary"]["p50"] - repeat["summary"]["p50"]
         bullets.append(
             f"Texto repetido muda o p50 em {_fmt(gain, 2)} ms "
             f"({_fmt(gain / distinct['summary']['p50'] * 100, 1)}%)."
         )
     if not bullets:
         return ""
-    return "### 3.2 Leitura dos fatores\n\n" + "
-".join(f"- {line}" for line in bullets)
+    listing = chr(10).join(f"- {line}" for line in bullets)
+    return "### 3.2 Leitura dos fatores" + chr(10) * 2 + listing
+
 
 
 def _chart(e2: dict | None) -> str:
@@ -345,3 +353,8 @@ def _viability(summary: dict) -> str:
         + table
         + f"\n\n**Resultado geral:** {VERDICT_ICON.get(overall, '⚠️')} {overall}."
     )
+
+
+def _notes(text: str) -> str:
+    quoted = chr(10).join(f"> {line}" for line in text.splitlines())
+    return "## Observações do operador" + chr(10) * 2 + quoted
