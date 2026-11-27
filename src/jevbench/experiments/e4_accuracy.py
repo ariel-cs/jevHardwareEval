@@ -132,3 +132,28 @@ def parity_and_loss(a: list[dict], b: list[dict]) -> dict:
         ),
         "loss_pp": round((accuracy_a - accuracy_b) * 100, 2),
     }
+
+
+def mcnemar_between(a: list[dict], b: list[dict]) -> dict:
+    from jevbench.stats import mcnemar
+
+    aligned_a, aligned_b = align_predictions(a, b)
+    a_only = sum(
+        1
+        for x, y in zip(aligned_a, aligned_b, strict=True)
+        if x["correct"] and not y["correct"]
+    )
+    b_only = sum(
+        1
+        for x, y in zip(aligned_a, aligned_b, strict=True)
+        if y["correct"] and not x["correct"]
+    )
+    result = mcnemar(a_only, b_only)
+    result["p_value"] = round(float(result["p_value"]), 6)
+    return result
+
+
+def compare_variants(a: list[dict], b: list[dict]) -> dict:
+    comparison = parity_and_loss(a, b)
+    comparison.update(mcnemar_between(a, b))
+    return comparison
