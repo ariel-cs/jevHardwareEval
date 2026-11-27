@@ -102,6 +102,8 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
             _latency(run["e2_latency"]),
             _factor_reading(run["e2_latency"]),
             _chart(run["e2_latency"]),
+            _memory(run["e3_memory"]),
+            _accuracy(run["e4_accuracy"]),
             _traceability(run_dir),
         ]
     )
@@ -223,3 +225,82 @@ def _chart(e2: dict | None) -> str:
     if not chart:
         return ""
     return "### 3.3 Gráfico\n\n" + chart
+
+
+def _memory(e3: dict | None) -> str:
+    if e3 is None:
+        return "## 4. E3 — Memória\n\nnão coletado."
+    rows = []
+    for phase in e3["data"].get("phases", []):
+        rows.append(
+            [
+                phase["name"],
+                _fmt(phase["rss_mb"]),
+                _fmt(phase.get("vendor_reference_mb")),
+                _fmt(phase.get("delta_vs_vendor_mb")),
+                _fmt(phase.get("pct_total_ram"), 2),
+            ]
+        )
+    table = _table(
+        ["Fase", "RSS (MB)", "Referência (MB)", "Delta (MB)", "% da RAM"],
+        rows,
+    )
+    extra = (
+        f"\n\nRAM livre: {_fmt(e3['data'].get('ram_free_gb_before'))} GB antes, "
+        f"{_fmt(e3['data'].get('ram_free_gb_after'))} GB depois."
+    )
+    return "## 4. E3 — Memória\n\n" + table + extra
+
+
+def _accuracy(e4: dict | None) -> str:
+    if e4 is None:
+        return "## 5. E4 — Precisão e quantização\n\nnão coletado."
+    rows = []
+    for variant in e4["data"].get("variants", []):
+        by_category = variant.get("by_category", {})
+        rows.append(
+            [
+                variant["variant"],
+                variant["n"],
+                _fmt(variant["accuracy"], 3),
+                f"[{_fmt(variant['accuracy_ci95'][0], 3)}, "
+                f"{_fmt(variant['accuracy_ci95'][1], 3)}]",
+                _fmt(by_category.get("stated_fact", {}).get("accuracy"), 3),
+                _fmt(by_category.get("computation", {}).get("accuracy"), 3),
+            ]
+        )
+    variants = _table(
+        ["Variante", "n", "Acurácia", "IC95 Wilson", "stated_fact", "computation"],
+        rows,
+    )
+    comparisons = []
+    for item in e4["data"].get("comparisons", []):
+        comparisons.append(
+            [
+                item["a"],
+                item["b"],
+                _fmt(item.get("mean_abs_diff_p"), 3),
+                _fmt(item.get("loss_pp"), 1),
+                _fmt(item.get("p_value"), 3),
+            ]
+        )
+    comparison_table = _table(
+        ["A", "B", "Dif. média |P(sim)|", "Perda (p.p.)", "McNemar p"],
+        comparisons,
+    )
+    determinism = e4["data"].get("determinism")
+    deterministic = "não verificado"
+    if determinism:
+        deterministic = (
+            f"n={determinism['n']}, máx. diferença {determinism['max_abs_diff']}, "
+            f"divergências {determinism['mismatches']}"
+        )
+    return (
+        "## 5. E4 — Precisão e quantização\n\n"
+        "> A acurácia não depende do hardware; esta seção também verifica o determinismo.\n\n"
+        "### 5.1 Acurácia por variante\n\n"
+        + variants
+        + "\n\n### 5.2 Comparações\n\n"
+        + comparison_table
+        + f"\n\nDeterminismo: {deterministic}."
+    )
