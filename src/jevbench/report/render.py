@@ -99,6 +99,8 @@ def render_report(run_dir: str | Path, notes: str | None = None) -> str:
 
     parts.extend(
         [
+            _latency(run["e2_latency"]),
+            _factor_reading(run["e2_latency"]),
             _traceability(run_dir),
         ]
     )
@@ -153,3 +155,58 @@ def _traceability(run_dir: str | Path) -> str:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
             rows.append([name, digest, path.stat().st_size])
     return "## Rastreabilidade\n\n" + _table(["Arquivo", "sha256", "Bytes"], rows)
+
+
+def _latency(e2: dict | None) -> str:
+    if e2 is None:
+        return "## 3. E2 — Latência e vazão\n\nnão coletado."
+    rows = []
+    for scenario in sorted(e2["data"].get("scenarios", []), key=lambda item: item["key"]):
+        summary = scenario.get("summary")
+        if not summary:
+            rows.append([scenario["key"], "erro", "—", "—", "—", "—", "—"])
+            continue
+        rows.append(
+            [
+                scenario["key"],
+                summary["n"],
+                _fmt(summary["p50"], 2),
+                f"[{_fmt(scenario['median_ci95_ms'][0], 2)}, "
+                f"{_fmt(scenario['median_ci95_ms'][1], 2)}]",
+                _fmt(summary["p95"], 2),
+                _fmt(summary["std"] / summary["mean"] if summary["mean"] else None, 3),
+                _fmt(scenario.get("throughput_rps"), 2),
+            ]
+        )
+    table = _table(
+        ["Cenário", "n", "p50 (ms)", "IC95 p50", "p95 (ms)", "CV", "req/s"],
+        rows,
+    )
+    return "## 3. E2 — Latência e vazão\n\n### 3.1 Resumo por cenário\n\n" + table
+
+
+def _factor_reading(e2: dict | None) -> str:
+    if e2 is None:
+        return ""
+    scenarios = {
+        item["key"]: item
+        for item in e2["data"].get("scenarios", [])
+        if item.get("summary")
+    }
+    bullets = []
+    p50s = [item["summary"]["p50"] for item in scenarios.values()]
+    if p50s:
+        bullets.append(f"Menor p50: {_fmt(min(p50s), 2)} ms; maior p95: "
+                       f"{_fmt(max(item['summary']['p95'] for item in scenarios.values()), 2)} ms.")
+    distinct = scenarios.get("t2_short_q1_distinct")
+    repeat = scenarios.get("t2_short_q1_repeat")
+    if distinct and repeat:
+        gain = (distinct["summary"]["p50"] - repeat["summary"]["p50"])
+        bullets.append(
+            f"Texto repetido muda o p50 em {_fmt(gain, 2)} ms "
+            f"({_fmt(gain / distinct['summary']['p50'] * 100, 1)}%)."
+        )
+    if not bullets:
+        return ""
+    return "### 3.2 Leitura dos fatores\n\n" + "
+".join(f"- {line}" for line in bullets)
