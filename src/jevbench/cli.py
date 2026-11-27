@@ -28,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--run", default="latest")
     report.add_argument("--run-dir", type=Path, default=None)
     report.add_argument("--check", action="store_true", help="falha se o relatório estiver velho")
+    report.add_argument("--consolidate", action="store_true", help="gera o relatório da máquina")
+    report.add_argument("--results-dir", type=Path, default=Path("results"))
     return parser
 
 
@@ -107,6 +109,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     path.write_text(text, encoding="utf-8")
     print(path)
     print(write_summary(run_dir))
+    if args.consolidate:
+        from jevbench.report.machine import write_machine_report
+
+        print(write_machine_report(args.machine, args.results_dir))
     return 0
 
 
