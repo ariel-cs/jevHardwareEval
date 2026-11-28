@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Se usar este repositório, cite o artigo e o software."
+title: "Execução Local de Large Language Models: Uma Análise da Ferramenta Jev e seus Requisitos de Infraestrutura de Hardware"
+authors:
+  - family-names: "Bedor"
+    given-names: "Pedro"
+  - family-names: "Maciel"
+    given-names: "Ronierison"
+version: 0.1.0
+date-released: 2026-11-27
+license: MIT
+type: software
