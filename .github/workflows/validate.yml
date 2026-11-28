@@ -1,0 +1,33 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest -q
+      - name: Validate results
+        run: jevbench validate --root results
+      - name: Check reports are fresh
+        run: |
+          shopt -s nullglob
+          for machine_json in results/*/*/machine.json; do
+            run_dir="$(dirname "$machine_json")"
+            machine="$(basename "$(dirname "$run_dir")")"
+            jevbench report --machine "$machine" --run-dir "$run_dir" --check
+          done
